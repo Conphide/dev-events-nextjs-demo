@@ -1,13 +1,14 @@
 import Link from "next/link";
-import Image from "next/image"
+import Image from "next/image";
 
 const Navbar = () => {
     return (
         <header>
             <nav>
-                <Link href="/" className="logo">
+                <Link href='/' className="logo">
                     <Image src="/icons/logo.png" alt="logo" width={24} height={24} />
-                    <p>DevEvents</p>
+
+                    <p>DevEvent</p>
                 </Link>
 
                 <ul>

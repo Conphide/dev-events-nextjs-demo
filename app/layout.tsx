@@ -35,7 +35,7 @@ export default function RootLayout({
           <PostHogPageView />
           <div className="absolute inset-0 top-0 z-[-1] min-h-screen">
             <LightRays
-              raysOrigin="top-center"
+              raysOrigin="top-center-offset"
               raysColor="#5dfeca"
               raysSpeed={1}
               lightSpread={1}

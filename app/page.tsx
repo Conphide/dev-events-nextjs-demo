@@ -8,8 +8,21 @@ const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
 const Page = async () => {
   'use cache';
   cacheLife('hours')
-  const response = await fetch(`${BASE_URL}/api/events`);
-  const { events } = await response.json();
+
+  let events: IEvent[] = [];
+  try {
+    const response = await fetch(`${BASE_URL}/api/events`);
+    if (!response.ok) {
+      console.error(`Failed to fetch events: ${response.status} ${response.statusText}`);
+    } else {
+      const data = await response.json();
+      if (data && Array.isArray(data.events)) {
+        events = data.events;
+      }
+    }
+  } catch (error) {
+    console.error('Error fetching events:', error);
+  }
 
   return (
     <section>
@@ -23,7 +36,7 @@ const Page = async () => {
 
         <ul className="events">
           {events && events.length > 0 && events.map((event: IEvent) => (
-            <li key={event.title} className="list-none">
+            <li key={event.slug} className="list-none">
               <EventCard {...event} />
             </li>
           ))}

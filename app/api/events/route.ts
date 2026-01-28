@@ -22,8 +22,18 @@ export async function POST(req: NextRequest) {
 
         if (!file) return NextResponse.json({ message: 'Image file is required' }, { status: 400 })
 
-        let tags = JSON.parse(formData.get('tags') as string);
-        let agenda = JSON.parse(formData.get('agenda') as string);
+        let tags;
+        let agenda;
+        try {
+            tags = JSON.parse(formData.get('tags') as string);
+        } catch {
+            return NextResponse.json({ message: 'Invalid tags format - must be valid JSON' }, { status: 400 });
+        }
+        try {
+            agenda = JSON.parse(formData.get('agenda') as string);
+        } catch {
+            return NextResponse.json({ message: 'Invalid agenda format - must be valid JSON' }, { status: 400 });
+        }
 
         const arrayBuffer = await file.arrayBuffer();
         const buffer = Buffer.from(arrayBuffer);
@@ -59,6 +69,6 @@ export async function GET() {
 
         return NextResponse.json({ message: 'Events fetched successfully', events }, { status: 200 });
     } catch (e) {
-        return NextResponse.json({ message: 'Event fetching failed', error: e }, { status: 500 });
+        return NextResponse.json({ message: 'Event fetching failed', error: e instanceof Error ? e.message : 'Unknown error' }, { status: 500 });
     }
 }

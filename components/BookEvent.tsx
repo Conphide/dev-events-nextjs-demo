@@ -11,14 +11,15 @@ const BookEvent = ({ eventId, slug }: { eventId: string, slug: string; }) => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        const { success } = await createBooking({ eventId, slug, email });
+        const { success } = await createBooking({ eventId, email });
 
         if (success) {
             setSubmitted(true);
-            posthog.capture('event_booked', { eventId, slug, email })
+            posthog.capture('event_booked', { eventId, slug })
         } else {
-            console.error('Booking creation failed')
-            posthog.captureException('Booking creation failed')
+            const err = new Error('Booking creation failed');
+            console.error(err);
+            posthog.captureException(err);
         }
     }
 

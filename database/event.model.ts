@@ -110,7 +110,7 @@ const EventSchema = new Schema<IEvent>(
 );
 
 // Pre-save hook for slug generation and data normalization
-EventSchema.pre('save', function (next) {
+EventSchema.pre('save', function () {
   const event = this as IEvent;
 
   // Generate slug only if title changed or document is new
@@ -127,8 +127,6 @@ EventSchema.pre('save', function (next) {
   if (event.isModified('time')) {
     event.time = normalizeTime(event.time);
   }
-
-  next();
 });
 
 // Helper function to generate URL-friendly slug
@@ -142,13 +140,26 @@ function generateSlug(title: string): string {
     .replace(/^-|-$/g, ''); // Remove leading/trailing hyphens
 }
 
-// Helper function to normalize date to ISO format
+// Helper function to normalize date to ISO format (UTC-based to avoid timezone shifts)
 function normalizeDate(dateString: string): string {
+  // Try to parse YYYY-MM-DD format explicitly
+  const parts = dateString.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (parts) {
+    const year = parseInt(parts[1], 10);
+    const month = parseInt(parts[2], 10);
+    const day = parseInt(parts[3], 10);
+    if (isNaN(year) || isNaN(month) || isNaN(day) || month < 1 || month > 12 || day < 1 || day > 31) {
+      throw new Error('Invalid date format');
+    }
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return date.toISOString().split('T')[0];
+  }
+  // Fallback for other formats - still use UTC interpretation
   const date = new Date(dateString);
   if (isNaN(date.getTime())) {
     throw new Error('Invalid date format');
   }
-  return date.toISOString().split('T')[0]; // Return YYYY-MM-DD format
+  return date.toISOString().split('T')[0];
 }
 
 // Helper function to normalize time format
